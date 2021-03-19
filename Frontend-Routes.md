@@ -3,10 +3,7 @@ The following routes should be available in the frontend.
 🔒 indicates that the route should only be accessed by authenticated users.
 
 ## Team Shell
-### `/` ➡ `/landing`
-Users opening the site root will be redirected to the landing page.
-
-### `/landing`
+### `/`
 Hosts the static landing page.
 
 ### `/imprint`
