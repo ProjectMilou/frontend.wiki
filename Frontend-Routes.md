@@ -12,6 +12,15 @@ Hosts the static imprint page.
 ### `/privacy`
 Hosts the static privacy policy page.
 
+### `/aboutus`
+Hosts the about us page.
+
+### `/mobileapp`
+Hosts the mobile app page.
+
+### `/terms`
+Hosts the terms & conditions page.
+
 ### `/profile` 🔒
 Shows the users profile.
 
