@@ -295,11 +295,12 @@ Optional values are present iff the portfolio is not empty.
 
 ### `portfolioStock`
 
-| parameter | type     | description                          |
-| --------- | -------- | ------------------------------------ |
-| `id`      | `string` | Portfolio ID                         |
-| `name`    | `string` | Portfolio name                       |
-| `qty`     | `number` | Quantity of a stock in the portfolio |
+| parameter | type      | description                            |
+| --------- | --------- | -------------------------------------- |
+| `id`      | `string`  | Portfolio ID                           |
+| `name`    | `string`  | Portfolio name                         |
+| `virtual` | `boolean` | `true` if the the portfolio is virtual |
+| `qty`     | `number`  | Quantity of a stock in the portfolio   |
 
 ### `stock`
 
