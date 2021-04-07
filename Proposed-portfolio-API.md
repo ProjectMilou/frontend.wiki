@@ -6,10 +6,6 @@ Each request includes a user token for authentication in addition to the paramet
 
 Gets all portfolios of the current user with basic information to display in the portfolio dashboard.
 
-#### Request
-
-(no parameters)
-
 #### Response
 
 | parameter    | type                  |
@@ -20,11 +16,11 @@ Gets all portfolios of the current user with basic information to display in the
 
 (no errors)
 
-### `GET /portfolio/details`
+### `GET /portfolio/details/{id}`
 
 Gets portfolio details including key figures, scores and positions.
 
-#### Request
+#### URL parameters
 
 | parameter | type     |
 | --------- | -------- |
@@ -40,62 +36,15 @@ Gets portfolio details including key figures, scores and positions.
 
 * `PORTFOLIO_ID_INVALID`
 
-### ~~`GET /portfolio/modifications`~~
-
-*This method is not required unless we need to display the portfolio history or perform calculations in the frontend but it's important that historic positions of the portfolio are stored.*
-
-Gets the timestamps of modifications to the positions of a portfolio.
-
-#### Request
-
-| parameter | type     |
-| --------- | -------- |
-| `id`      | `string` |
-
-#### Response
-
-| parameter       | type                         |
-| --------------- | ---------------------------- |
-| `modifications` | `number[]` (UNIX timestamps) |
-
-#### Errors
-
-* `PORTFOLIO_ID_INVALID`
-
-### ~~`GET /portfolio/positions`~~
-
-*This method is not required unless we need to display the portfolio history or perform calculations in the frontend but it's important that historic positions of the portfolio are stored.*
-
-Gets the positions of a portfolio at the given time.
-
-#### Request
-
-| parameter | type                      |                     |
-| --------- | ------------------------- | ------------------- |
-| `id`      | `string`                  |                     |
-| `time?`   | `number` (UNIX timestamp) | Empty means current |
-
-#### Response
-
-| parameter   | type         |
-| ----------- | ------------ |
-| `positions` | `position[]` |
-
-#### Errors
-
-* `PORTFOLIO_ID_INVALID`
-* `TIMESTAMP_INVALID`
-
-### `GET /portfolio/performance`
+### `GET /portfolio/performance/{id}`
 
 Gets the data points to display a performance chart.
 
-#### Request
+#### URL parameters
 
 | parameter | type     |
 | --------- | -------- |
 | `id`      | `string` |
-| `range`   | `range`  |
 
 #### Response
 
@@ -106,17 +55,16 @@ Gets the data points to display a performance chart.
 #### Errors
 
 * `PORTFOLIO_ID_INVALID`
-* `RANGE_INVALID`
 
-### `GET /portfolio/stock`
+### `GET /portfolio/stock/{symbol}`
 
 Gets the portfolio name and quantity of a specified stock for all portfolios of the current user. This information is displayed to the user when adding a stock to his portfolios.
 
-#### Request
+#### URL parameters
 
 | parameter | type     |
 | --------- | -------- |
-| `isin`    | `string` |
+| `symbol`  | `string` |
 
 #### Response
 
@@ -126,97 +74,9 @@ Gets the portfolio name and quantity of a specified stock for all portfolios of 
 
 #### Errors
 
-* `ISIN_INVALID`
+* `SYMBOL_INVALID`
 
-### `POST /portfolio/create`
-
-Creates a new, empty, virtual portfolio and saves the timestamp of the portfolio creation in the portfolio's history.
-
-#### Request
-
-| parameter | type     |
-| --------- | -------- |
-| `name`    | `string` |
-
-#### Response
-
-| parameter | type     |
-| --------- | -------- |
-| `id`      | `string` |
-
-#### Errors
-
-* `PORTFOLIO_NAME_INVALID`
-* `PORTFOLIO_NAME_DUPLICATE`
-
-### `POST /portfolio/delete`
-
-Deletes a portfolio.
-
-#### Request
-
-| parameter | type     |
-| --------- | -------- |
-| `id`      | `string` |
-
-#### Response
-
-(empty)
-
-#### Errors
-
-* `PORTFOLIO_NOT_EXISTS`
-
-### `POST /portfolio/rename`
-
-Renames a portfolio.
-
-#### Request
-
-| parameter | type     |
-| --------- | -------- |
-| `id`      | `string` |
-| `name`    | `string` |
-
-#### Response
-
-(empty)
-
-#### Errors
-
-* `PORTFOLIO_ID_INVALID`
-* `PORTFOLIO_NAME_INVALID`
-* `PORTFOLIO_NAME_DUPLICATE`
-
-### `POST /portfolio/modify`
-
-Modifies the positions of a portfolio and saves the timestamp of the modification in the portfolio's history.
-
-If the specified quantity of a position is 0, the position of the specified stock is deleted if it exists.  
-If there is no position of the specified stock, a new position with the specified quantity is created.  
-Otherwise, the position of the specified stock is updated to match the specified quantity.
-
-Positions not included in the request remain unchanged.
-
-#### Request
-
-| parameter       | type            |
-| --------------- | --------------- |
-| `id`            | `string`        |
-| `modifications` | `positionQty[]` |
-
-#### Response
-
-(empty)
-
-#### Errors
-
-* `PORTFOLIO_ID_INVALID`
-* `ISIN_INVALID`
-* `QTY_INVALID`
-* `REAL_PORTFOLIO_MODIFICATION`
-
-### `PUT /portfolio/stock`
+### `PUT /portfolio/stock/{symbol}`
 
 Modifies a stock's quantity within multiple portfolios simultaneously.
 
@@ -226,11 +86,16 @@ Otherwise, the position in the specified portfolio is updated to match the speci
 
 Positions not included in the request remain unchanged.
 
-#### Request
+#### URL parameters
+
+| parameter | type     |
+| --------- | -------- |
+| `symbol`  | `string` |
+
+#### Request body
 
 | parameter       | type             |
 | --------------- | ---------------- |
-| `isin`          | `string`         |
 | `modifications` | `portfolioQty[]` |
 
 #### Response
@@ -240,19 +105,122 @@ Positions not included in the request remain unchanged.
 #### Errors
 
 * `PORTFOLIO_ID_INVALID`
-* `ISIN_INVALID`
+* `SYMBOL_INVALID`
 * `QTY_INVALID`
 * `REAL_PORTFOLIO_MODIFICATION`
 
-### `POST /portfolio/duplicate`
+### `POST /portfolio/create`
+
+Creates a new, empty, virtual portfolio and saves the timestamp of the portfolio creation in the portfolio's history.
+
+#### Request body
+
+| parameter | type     |
+| --------- | -------- |
+| `name`    | `string` |
+
+#### Response
+
+| parameter | type     |
+| --------- | -------- |
+| `id`      | `string` |
+
+#### Errors
+
+* `PORTFOLIO_NAME_INVALID`
+* `PORTFOLIO_NAME_DUPLICATE`
+
+### `DELETE /portfolio/{id}`
+
+Deletes a portfolio.
+
+#### URL parameters
+
+| parameter | type     |
+| --------- | -------- |
+| `id`      | `string` |
+
+#### Response
+
+(empty)
+
+#### Errors
+
+* `PORTFOLIO_ID_INVALID`
+
+### `PUT /portfolio/rename/{id}`
+
+Renames a portfolio.
+
+#### URL parameters
+
+| parameter | type     |
+| --------- | -------- |
+| `id`      | `string` |
+
+#### Request body
+
+| parameter | type     |
+| --------- | -------- |
+| `name`    | `string` |
+
+#### Response
+
+(empty)
+
+#### Errors
+
+* `PORTFOLIO_ID_INVALID`
+* `PORTFOLIO_NAME_INVALID`
+* `PORTFOLIO_NAME_DUPLICATE`
+
+### `PUT /portfolio/modify/{id}`
+
+Modifies the positions of a portfolio and saves the timestamp of the modification in the portfolio's history.
+
+If the specified quantity of a position is 0, the position of the specified stock is deleted if it exists.  
+If there is no position of the specified stock, a new position with the specified quantity is created.  
+Otherwise, the position of the specified stock is updated to match the specified quantity.
+
+Positions not included in the request remain unchanged.
+
+#### URL parameters
+
+| parameter       | type            |
+| --------------- | --------------- |
+| `id`            | `string`        |
+
+#### Request body
+
+| parameter       | type            |
+| --------------- | --------------- |
+| `modifications` | `positionQty[]` |
+
+#### Response
+
+(empty)
+
+#### Errors
+
+* `PORTFOLIO_ID_INVALID`
+* `SYMBOL_INVALID`
+* `QTY_INVALID`
+* `REAL_PORTFOLIO_MODIFICATION`
+
+### `POST /portfolio/duplicate/{id}`
 
 Creates a new virtual portfolio as a duplicate of a real or virtual portfolio. Changes to a real portfolio will not be tracked in the duplicated version.
 
-#### Request
+#### URL parameters
 
 | parameter | type     | description                 |
 | --------- | -------- | --------------------------- |
 | `id`      | `string` | ID of the portfolio to copy |
+
+#### Request body
+
+| parameter | type     | description                 |
+| --------- | -------- | --------------------------- |
 | `name`    | `string` | Name of the new portfolio   |
 
 #### Response
@@ -281,23 +249,26 @@ Creates a new virtual portfolio as a duplicate of a real or virtual portfolio. C
 | `positionCount`    | `number` (Int)            | Number of positions currently in the portfolio                  |
 | `value`            | `number` (FP)             | Total monetary value of the portfolio                           |
 | `score?`           | `number`                  | Evaluation score (empty if `positionCount == 0`)                |
-| `perf7d`           | `number` (FP)             | 7-day portfolio performance in %                                |
-| `perf1y`           | `number` (FP)             | 1-year portfolio performance in %                               |
+| `perf7d`           | `number` (FP)             | 7-day portfolio performance (absolute)                          |
+| `perf7dPercent`    | `number` (FP)             | 7-day portfolio performance (percentage)                        |
+| `perf1y`           | `number` (FP)             | 1-year portfolio performance (absolute)                         |
+| `perf1yPercent`    | `number` (FP)             | 1-year portfolio performance (percentage)                       |
 | `modified`         | `number` (UNIX timestamp) | Timestamp of the last modification to the portfolio's positions |
 
 ### `portfolioDetails`
 
-*Includes everything from `portfolioOverview`*
-
 | parameter             | type                      | description                     |
 | --------------------- | ------------------------- | ------------------------------- |
+| `overview`            | `portfolioOverview`       | Portfolio overview              |
 | `positions`           | `position[]`              | All positions in the portfolio  |
-| `risk`                | `riskAnalysis`            | Portfolio risk analysis         |
-| `keyFigures`          | `keyFigures[]`            | key figures per year            |
-| `nextDividend`        | `number` (UNIX timestamp) | next dividend payout            |
-| `dividendPayoutRatio` | `number` (FP)             | dividend payout ratio           |
-| `totalReturn`         | `number` (FP)             | return since portfolio creation |
-| `totalReturnPercent`  | `number` (FP)             | return since portfolio creation |
+| `risk?`               | `riskAnalysis`            | Portfolio risk analysis         |
+| `keyFigures?`         | `keyFigures[]`            | key figures per year            |
+| `nextDividend?`       | `number` (UNIX timestamp) | next dividend payout            |
+| `totalReturn?`        | `number` (FP)             | return since portfolio creation |
+| `totalReturnPercent?` | `number` (FP)             | return since portfolio creation |
+| `analytics?`          | `analytics`               | Portfolio analytics             |
+
+Optional values are present iff the portfolio is not empty.
 
 ### `position`
 
@@ -312,7 +283,7 @@ Creates a new virtual portfolio as a duplicate of a real or virtual portfolio. C
 
 | parameter | type     |
 | --------- | -------- |
-| `isin`    | `string` |
+| `symbol`  | `string` |
 | `qty`     | `number` |
 
 ### `portfolioQty`
@@ -332,36 +303,18 @@ Creates a new virtual portfolio as a duplicate of a real or virtual portfolio. C
 
 ### `stock`
 
-| parameter  | type          | description                                               |
-| ---------- | ------------- | --------------------------------------------------------- |
-| `isin`     | `string`      |                                                           |
-| `symbol`   | `string`      | Ticker symbol                                             |
-| `name`     | `string`      |                                                           |
-| `price`    | `number` (FP) | Price per share                                           |
-| `perf7d`   | `number` (FP) | 7-day performance in %                                    |
-| `perf1y`   | `number` (FP) | 1-year performance in %                                   |
-| `country`  | `string`      |                                                           |
-| `industry` | `string`      |                                                           |
-| `score`    | `number`      | score within the portfolio (sell/hold/buy recommendation) |
-
-### `range` (enum)
-
-```
-7D = 1,
-1M = 2,
-6M = 3,
-YTD = 4,
-1J = 5,
-5J = 6,
-MAX = 7
-```
-
-### `timeSeriesValue`
-
-| parameter | type                      |
-| --------- | ------------------------- |
-| `time`    | `number` (UNIX timestamp) |
-| `value`   | `number` (FP)             |
+| parameter       | type          | description                                               |
+| --------------- | ------------- | --------------------------------------------------------- |
+| `symbol`        | `string`      | Ticker symbol                                             |
+| `name`          | `string`      |                                                           |
+| `price`         | `number` (FP) | Price per share                                           |
+| `perf7d`        | `number` (FP) | 7-day performance (absolute)                              |
+| `perf7dPercent` | `number` (FP) | 7-day performance (percentage)                            |
+| `perf1y`        | `number` (FP) | 1-year performance (absolute)                             |
+| `perf1yPercent` | `number` (FP) | 1-year performance (percentage)                           |
+| `volatility`    | `number` (FP) |                                                           |
+| `debtEquity`    | `number` (FP) |                                                           |
+| `score`         | `number`      | score within the portfolio (sell/hold/buy recommendation) |
 
 ### `keyFigures`
 
@@ -377,23 +330,57 @@ MAX = 7
 
 ### `riskAnalysis`
 
-| parameter   | type   |
-| ----------- | ------ |
-| `countries` | `risk` |
-| `segments`  | `risk` |
-| `currency`  | `risk` |
+| parameter   | type              |
+| ----------- | ----------------- |
+| `countries` | `diversification` |
+| `segments`  | `diversification` |
+| `currency`  | `diversification` |
 
-### `risk`
+### `analytics`
 
-| parameter  | type           | description                                                       |
-| ---------- | -------------- | ----------------------------------------------------------------- |
-| `count`    | `number` (Int) | number of distinct countries/segments/currencies in the portfolio |
-| `score`    | `number`       | risk evaluation score                                             |
-| `warnings` | `string[]`     | translation keys for risk warnings                                |
+| parameter           | type           |
+| ------------------- | -------------- |
+| `volatility`        | `number` (FP)  |
+| `standardDeviation` | `number` (FP)  |
+| `sharpeRatio`       | `number` (FP)  |
+| `treynorRatio`      | `number` (FP)  |
+| `debtEquity`        | `number` (FP)  |
+| `correlations`      | `correlations` |
+
+### `correlations`
+
+`{[string]: number}`
+
+The keys are 2 ticker symbols separated by `;`. The values are correlation scores between 2 stocks.
+
+Only the 10 largest positions are included.
+
+#### Example
+
+```
+{
+  'AAPL;GOOG': 0.397373186,
+  'AAPL;AMZN': 0.352196405,
+  'GOOG;AMZN': 0.57879282,
+  ...
+}
+```
+
+### `diversification`
+
+`{[string]: number}`
+
+Keys are names/codes of countries/segments/currencies. Values are percentages (total should be approximately 1).
+
+**TODO:** Maybe add an internal API that provides all known countries, segments and currencies for localization purposes.
+
+#### Example for countries
+
+```
+{ 'USA': 0.5, 'Germany': 0.3, 'China': 0.2}
+```
 
 ## Errors
-
-HTTP Status code for application errors: *TBD*
 
 Error response:
 
@@ -412,8 +399,6 @@ Numeric error codes are mapped to these types:
 | `PORTFOLIO_ID_INVALID`        | The portfolio ID has an invalid format or the portfolio does not exist.           |
 | `PORTFOLIO_NAME_INVALID`      | The portfolio name is empty or exceeds the allowed length.                        |
 | `PORTFOLIO_NAME_DUPLICATE`    | The user has an existing portfolio with the same name.                            |
-| `TIMESTAMP_INVALID`           | The provided timestamp has an invalid format or is not within the expected range. |
-| `ISIN_INVALID`                | The ISIN has an invalid format or no stock has been found.                        |
+| `SYMBOL_INVALID`              | No stock for a specified ticker symbol has been found.                            |
 | `QTY_INVALID`                 | The quantity is negative or too large.                                            |
-| `RANGE_INVALID`               | The provided range is not valid.                                                  |
 | `REAL_PORTFOLIO_MODIFICATION` | The positions of a real portfolio cannot be modified.                             |
