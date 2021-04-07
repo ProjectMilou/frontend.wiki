@@ -1,5 +1,3 @@
-# Proposed Portfolio API
-
 ## Methods
 
 Each request includes a user token for authentication in addition to the parameters specified below and may cause an authentication-related error such as `AUTH_TOKEN_INVALID` or `AUTH_TOKEN_EXPIRED`.
